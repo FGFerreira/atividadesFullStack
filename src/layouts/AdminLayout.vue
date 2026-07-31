@@ -36,7 +36,7 @@ export default defineComponent({
     },
     handleLogout() {
       this.authStore.logout();
-      this.router.push('/');
+      this.router.push('/auth');
     },
   },
   computed: {
@@ -59,7 +59,7 @@ export default defineComponent({
         { label: 'Admin', route: '/admin' },
       ];
       if (this.route.meta?.breadcrumb) {
-        items.push({ label: this.route.meta.breadcrumb as string });
+        items.push({ label: this.route.meta.breadcrumb as string, route: this.route.fullPath });
       }
       return items;
     },

@@ -1,16 +1,14 @@
 <script lang="ts">
-import { defineComponent, watch } from 'vue';
+import { defineComponent } from 'vue';
 import { useCartStore } from '@/stores/cart';
 import { useAuthStore } from '@/stores/auth';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import Menubar from 'primevue/menubar';
 import Card from 'primevue/card';
 import Button from 'primevue/button';
 import DataView from 'primevue/dataview';
 import InputNumber from 'primevue/inputnumber';
 import ConfirmDialog from 'primevue/confirmdialog';
-import Dialog from 'primevue/dialog';
-import InputText from 'primevue/inputtext';
 
 export default defineComponent({
   name: 'ConsumerLayout',
@@ -21,50 +19,27 @@ export default defineComponent({
     DataView,
     InputNumber,
     ConfirmDialog,
-    Dialog,
-    InputText,
   },
   setup() {
     const cartStore = useCartStore();
     const authStore = useAuthStore();
-    const route = useRoute();
     const router = useRouter();
-    return { cartStore, authStore, route, router };
+    return { cartStore, authStore, router };
   },
   data() {
     return {
       isDarkMode: false,
-      showLoginDialog: false,
-      loginUsername: '',
-      loginPassword: '',
-      loginError: false,
-      loginRequiredForCheckout: false,
     };
-  },
-  mounted() {
-    watch(
-      () => this.route.query.login,
-      (login) => {
-        if (login === 'required') {
-          this.loginRequiredForCheckout = true;
-          this.showLoginDialog = true;
-          this.router.replace({ query: {} });
-        }
-      },
-      { immediate: true }
-    );
   },
   methods: {
     navigateTo(route: string) {
       this.$router.push(route);
     },
     goToCheckout() {
-      if (this.authStore.isAuthenticated) {
-        this.$router.push('/checkout');
-      } else {
-        this.loginRequiredForCheckout = true;
-        this.showLoginDialog = true;
-      }
+      this.$router.push('/checkout');
+    },
+    goToLogin() {
+      this.$router.push('/auth');
     },
     toggleDarkMode() {
       this.isDarkMode = !this.isDarkMode;
@@ -91,28 +66,9 @@ export default defineComponent({
         },
       });
     },
-    handleLogin() {
-      this.loginError = false;
-      const success = this.authStore.login(this.loginUsername, this.loginPassword);
-      if (success) {
-        this.showLoginDialog = false;
-        this.loginUsername = '';
-        this.loginPassword = '';
-        if (this.loginRequiredForCheckout) {
-          this.loginRequiredForCheckout = false;
-          this.router.push('/checkout');
-        }
-      } else {
-        this.loginError = true;
-      }
-    },
     handleLogout() {
       this.authStore.logout();
-    },
-    openLoginDialog() {
-      this.showLoginDialog = true;
-      this.loginError = false;
-      this.loginRequiredForCheckout = false;
+      this.$router.push('/auth');
     },
   },
   computed: {
@@ -166,7 +122,7 @@ export default defineComponent({
               severity="secondary"
               variant="outlined"
               size="small"
-              @click="openLoginDialog"
+              @click="goToLogin"
             />
           </template>
           <Button
@@ -234,14 +190,7 @@ export default defineComponent({
                       buttonLayout="horizontal"
                       class="w-32"
                       :inputStyle="{ width: '3rem', textAlign: 'center' }"
-                    >
-                      <template #incrementbuttonicon>
-                        <span>+</span>
-                      </template>
-                      <template #decrementbuttonicon>
-                        <span>-</span>
-                      </template>
-                    </InputNumber>
+                    />
                   </div>
                   <div class="text-right min-w-[80px]">
                     <p class="font-semibold">R$ {{ (item.product.price * item.quantity).toFixed(2) }}</p>
@@ -288,45 +237,5 @@ export default defineComponent({
     </main>
 
     <ConfirmDialog />
-
-    <!-- Login Dialog -->
-    <Dialog
-      v-model:visible="showLoginDialog"
-      header="Login"
-      :modal="true"
-      :closable="true"
-      class="w-full sm:w-[400px]"
-    >
-      <div class="flex flex-col gap-4 p-4">
-        <div>
-          <label for="username" class="block text-sm font-medium mb-1">Usuário</label>
-          <InputText
-            id="username"
-            v-model="loginUsername"
-            placeholder="admin ou user"
-            class="w-full"
-          />
-        </div>
-        <div>
-          <label for="password" class="block text-sm font-medium mb-1">Senha</label>
-          <InputText
-            id="password"
-            v-model="loginPassword"
-            type="password"
-            placeholder="admin ou user"
-            class="w-full"
-          />
-        </div>
-        <div v-if="loginError" class="text-red-500 text-sm">
-          Usuário ou senha inválidos.
-        </div>
-        <div class="text-xs text-gray-400">
-          <p>Credenciais de teste:</p>
-          <p>Admin: admin / admin</p>
-          <p>Usuário: user / user</p>
-        </div>
-        <Button label="Entrar" @click="handleLogin" class="w-full" />
-      </div>
-    </Dialog>
   </div>
 </template>

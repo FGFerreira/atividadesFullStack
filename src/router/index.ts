@@ -4,6 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 import HomeView from '@/views/HomeView.vue'
 import ProductDetailView from '@/views/ProductDetailView.vue'
 import CheckoutView from '@/views/CheckoutView.vue'
+import AuthView from '@/views/AuthView.vue'
 import AdminProductsView from '@/views/admin/AdminProductsView.vue'
 import AdminReportsView from '@/views/admin/AdminReportsView.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -11,6 +12,11 @@ import { useAuthStore } from '@/stores/auth'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {
+      path: '/auth',
+      name: 'Auth',
+      component: AuthView,
+    },
     {
       path: '/',
       component: ConsumerLayout,
@@ -60,22 +66,25 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const authStore = useAuthStore()
+
+  // Auth page: redirect to Home if already authenticated
+  if (to.name === 'Auth' && authStore.isAuthenticated) {
+    return { name: 'Home' }
+  }
 
   // Checkout Guard: requires authentication
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next({ name: 'Home', query: { login: 'required' } })
-    return
+    return { name: 'Auth', query: { redirect: to.fullPath } }
   }
 
   // Role Guard: requires ADMIN role
   if (to.meta.requiresAdmin && !authStore.isAdmin) {
-    next({ name: 'Home' })
-    return
+    return { name: 'Home' }
   }
 
-  next()
+  return true
 })
 
 export default router

@@ -23,7 +23,12 @@ export default defineComponent({
 <template>
   <Card class="p-4 shadow-lg rounded-lg">
     <template #title>
-      <h3 class="text-lg font-semibold">{{ product.name }}</h3>
+      <router-link
+        :to="`/product/${product.id}`"
+        class="text-lg font-semibold hover:text-blue-600 transition-colors"
+      >
+        {{ product.name }}
+      </router-link>
     </template>
     <template #content>
       <div class="flex flex-col gap-2">
@@ -32,12 +37,25 @@ export default defineComponent({
       </div>
     </template>
     <template #footer>
-      <Button
-        label="Adicionar ao carrinho"
-        class="w-full"
-        severity="info"
-        @click="$emit('add-to-cart', product, 1)"
-      />
+      <div class="flex flex-col gap-2">
+        <router-link
+          :to="`/product/${product.id}`"
+          class="w-full"
+        >
+          <Button
+            label="Ver Detalhes"
+            class="w-full"
+            severity="secondary"
+            variant="outlined"
+          />
+        </router-link>
+        <Button
+          label="Adicionar ao carrinho"
+          class="w-full"
+          severity="info"
+          @click="$emit('add-to-cart', product, 1)"
+        />
+      </div>
     </template>
   </Card>
 </template>

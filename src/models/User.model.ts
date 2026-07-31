@@ -1,4 +1,4 @@
-type Role = "ADMIN" | "COSTUMER";
+type Role = "ADMIN" | "CUSTOMER";
 
 export class User {
     constructor(
